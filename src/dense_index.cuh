@@ -1097,7 +1097,9 @@ USEARCH_EXPORT void usearch_dense_search(usearch_dense_search_t* arguments) {
             if (failed(carve_status)) return propagate_error(carve_status, outcome), void();
             bool const searched = match_dense_rows(
                 punned, arguments->executor, count, arguments->queries, 1, hints, outputs,
-                search_config_of(arguments->expansion_factor, arguments->traversal), arguments->progress,
+                search_config_of(arguments->expansion_factor, arguments->traversal,
+                                 arguments->query_row_offset),
+                arguments->progress,
                 arguments->stats, outcome,
                 [&](auto rows, ranked_hints_view_t chunk_hints, ranked_matches_span_t matches, search_config_t config,
                     auto& executor) noexcept {

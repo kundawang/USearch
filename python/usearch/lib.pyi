@@ -1029,6 +1029,7 @@ class On[IndexT]:
         progress: _Progress | None = None,
         progress_steps: int = 0,
         stats: DenseTraversalStats | None = None,
+        row_seed_offset: int = 0,
     ) -> Matches:
         """Finds the `wanted` nearest entries for every query row; one query is a one-row matrix.
         Never writes to the graph, so any number of searches may overlap with insertions.
@@ -1049,6 +1050,9 @@ class On[IndexT]:
             False stops the batch and raises `CancelledError`, None continues.
           progress_steps (int, optional): Reports the call makes at most; 0 derives to ten.
           stats (DenseTraversalStats, optional): Overwritten with this call's telemetry.
+          row_seed_offset (int, optional): Global row offset of this batch's first query
+            within a larger logical batch; a paged session sets it so pages reproduce one
+            whole-batch search's landmark seeds. Zero seeds by the call-local row (default).
 
         Returns:
           Matches: (Q, columns) runs in the arena, columns at most `wanted`, each count
@@ -1888,6 +1892,7 @@ class DeferredOn[IndexT]:
         progress: _Progress | None = None,
         progress_steps: int = 0,
         stats: DenseTraversalStats | None = None,
+        row_seed_offset: int = 0,
     ) -> Deferred[Matches]:
         """Finds the `wanted` nearest entries for every query row; one query is a one-row matrix.
         Never writes to the graph, so any number of searches may overlap with insertions.
@@ -3043,6 +3048,7 @@ class DenseIndex:
         progress: _Progress | None = None,
         progress_steps: int = 0,
         stats: DenseTraversalStats | None = None,
+        row_seed_offset: int = 0,
     ) -> Matches:
         """Finds the `wanted` nearest entries for every query row."""
         ...

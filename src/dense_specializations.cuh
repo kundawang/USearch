@@ -269,6 +269,10 @@ struct specialized_index {
         search_config_t config {};
         config.expansion_factor = search.expansion_factor;
         config.traversal = search.traversal;
+        // Carry the paged-session global seed offset to residencies whose config spells it;
+        // configs without the field (device/NVMe nested configs) keep the historical local seeding.
+        if constexpr (requires { config.row_seed_offset; })
+            config.row_seed_offset = search.row_seed_offset;
         return config;
     }
 

@@ -1168,6 +1168,12 @@ typedef struct usearch_dense_search_t {
 
     /** The @b optional traversal telemetry; @c NULL skips reporting. */
     usearch_traversal_stats_t* stats;
+
+    /** The @b optional global row offset of @c count queries within a larger logical batch.
+     *  The RAM walk adds it to each row's landmark seed, so a paged caller reproduces the
+     *  seeds of one whole-batch search. Zero (the default) seeds by the call-local row, the
+     *  historical behavior; ordinary callers leave it zero. */
+    size_t query_row_offset;
 } usearch_dense_search_t;
 
 /**

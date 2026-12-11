@@ -1,0 +1,7 @@
+[parent] prefix pages=3 cursor=384 token=eyJlZiI6MjU2LCJmcCI6IjQ5MjY2MjMzYTlmNDE0NDIiLCJr...
+[worker] resumed at 384, drained 4 suffix pages
+[worker] suffix ranges=[(384, 512), (512, 640), (640, 768), (768, 800)]
+[parent] coverage OK: 7 pages partition 800 queries exactly once
+[parent] assembled session is bit-exact vs independent full search
+[parent] restarted suffix is bit-exact vs the reloaded-index oracle
+PY_RESTART_E2E_OK

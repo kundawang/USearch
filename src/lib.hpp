@@ -433,11 +433,15 @@ inline bool rejects_expansion_factor(std::size_t expansion_factor, usearch_outco
            !propagate_error(usearch_status_overflow_k, outcome, "The expansion factor passes 32 bits");
 }
 
-/** The engine config a C call's breadth and traversal name. */
-inline search_config_t search_config_of(std::size_t expansion_factor, usearch_traversal_t traversal) noexcept {
+/** The engine config a C call's breadth and traversal name. @p row_seed_offset names the
+ *  call's first query within a larger logical batch for landmark seeding; zero keeps the
+ *  historical call-local row seeding. */
+inline search_config_t search_config_of(std::size_t expansion_factor, usearch_traversal_t traversal,
+                                        std::size_t row_seed_offset = 0) noexcept {
     search_config_t config;
     config.expansion_factor = static_cast<candidates_count_t>(expansion_factor);
     config.traversal = traversal == usearch_traversal_scan_k ? util::traversal_t::scan_k : util::traversal_t::walk_k;
+    config.row_seed_offset = static_cast<std::uint64_t>(row_seed_offset);
     return config;
 }
 

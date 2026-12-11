@@ -3342,8 +3342,10 @@ struct ram_indexes {
             status_t refusal = status_code_t::contended_k;
             for (std::size_t attempt = 0; attempt != 2; ++attempt) {
                 // Landmarks follow the row, never the thread that took it, so walks repeat
-                // run to run.
-                traversal.random_generator = seeded_stream(u64_t(row) + 1);
+                // run to run. `row` is the call-local row; `config.row_seed_offset` lets a
+                // paged session name the row's global position in one logical batch, keeping
+                // every page's landmark stream identical to the whole-batch search's.
+                traversal.random_generator = seeded_stream(u64_t(row) + 1 + config.row_seed_offset);
                 u64_t const epoch = shards_.read_epoch();
                 std::span<node_id_t const> const watermarks = snapshot_(traversal);
                 status_t const ran = !watermarks.empty() ? per_row(row, thread, traversal, watermarks, epoch)

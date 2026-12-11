@@ -17,6 +17,7 @@
 
 #include "usearch/arrow.hpp"            // `keys_view_from_arrow`, `rows_view_from_arrow`, `tape_view_from_arrow`
 #include "usearch/dense_index.hpp"      // `dense_index_t`, `dense_index_on`
+#include "usearch/query_session.hpp"   // `query_session_t`, `query_token_t` - bounded resumable batch paging
 #include "usearch/geospatial_index.hpp" // `geospatial_index_t`, `geospatial_index_on`
 #include "usearch/shapes_index.hpp"     // `shapes_index_t`, `shapes_index_on`
 #include "usearch/sequence_index.hpp"   // `sequence_index_t`, `sequence_index_on`

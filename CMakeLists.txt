@@ -36,6 +36,8 @@ option(USEARCH_BUILD_PYTHON "Compile the CPython extension; `scikit-build-core` 
 option(USEARCH_BUILD_NODE "Compile the Node addon; `cmake-js` switches it on" OFF)
 option(USEARCH_BUILD_SWIFT "Package the static library for SwiftPM, as an XCFramework or an artifact bundle" OFF)
 option(USEARCH_BUILD_TOOLS "Compile the command-line tools in tools/, and their MPI build where MPI is found" OFF)
+option(USEARCH_BUILD_QUERY_SESSION_GATE "Compile the bounded resumable query-session acceptance gate in verification/query_session_gate/" OFF)
+option(USEARCH_BUILD_NVME_VARIANTS "Compile the dense NVMe CPU variant units (disable for toolchains that cannot instantiate their verb tables)" ON)
 set(USEARCH_CUDA_ARCH
     ""
     CACHE STRING "NVIDIA code the index variants, tests and benchmarks build for: empty, all, native or one like 100f"
@@ -325,6 +327,9 @@ target_include_directories(
 )
 add_subdirectory(c)
 add_subdirectory(cpp)
+if (USEARCH_BUILD_QUERY_SESSION_GATE)
+    add_subdirectory(verification/query_session_gate)
+endif ()
 if (USEARCH_BUILD_WOLFRAM)
     add_subdirectory(wolfram)
 endif ()

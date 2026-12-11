@@ -1,0 +1,18 @@
+TIMEONLY N=100000 Q=50000 D=256 K=10 hw=16
+TIMEONLY page=256 threads=0 median=1.6971 runs=1.6192,1.6971,1.8037 pages=196
+TIMEONLY page=256 threads=4 median=3.1794 runs=3.0232,3.1794,3.3186 pages=196
+TIMEONLY page=256 threads=6 median=2.2581 runs=2.0478,2.2581,2.3825 pages=196
+TIMEONLY page=256 threads=8 median=1.7166 runs=1.6505,1.7166,1.7257 pages=196
+TIMEONLY page=256 threads=10 median=1.8428 runs=1.7558,1.8428,1.9797 pages=196
+TIMEONLY page=256 threads=12 median=1.7571 runs=1.5340,1.7571,1.8497 pages=196
+TIMEONLY page=256 threads=14 median=1.8254 runs=1.7120,1.8254,2.0151 pages=196
+TIMEONLY page=256 threads=16 median=2.1982 runs=2.0892,2.1982,2.3459 pages=196
+TIMEONLY page=1024 threads=0 median=1.5129 runs=1.4887,1.5129,1.5456 pages=49
+TIMEONLY page=1024 threads=4 median=2.4080 runs=2.3698,2.4080,2.4306 pages=49
+TIMEONLY page=1024 threads=6 median=1.7686 runs=1.7562,1.7686,1.8026 pages=49
+TIMEONLY page=1024 threads=8 median=1.6165 runs=1.6095,1.6165,1.6282 pages=49
+TIMEONLY page=1024 threads=10 median=1.5509 runs=1.5049,1.5509,1.5704 pages=49
+TIMEONLY page=1024 threads=12 median=1.5266 runs=1.4918,1.5266,1.5611 pages=49
+TIMEONLY page=1024 threads=14 median=1.5170 runs=1.4965,1.5170,1.6211 pages=49
+TIMEONLY page=1024 threads=16 median=1.6699 runs=1.6218,1.6699,1.7229 pages=49
+TIMEONLY_EXIT=0

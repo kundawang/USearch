@@ -191,6 +191,14 @@ struct dense_search_config_t {
 
     /** The traversal telemetry; @c nullptr skips reporting. */
     usearch_traversal_stats_t* stats = nullptr;
+
+    /**
+     *  Global row offset of this call's first query within the caller's logical batch; zero
+     *  seeds each row's landmarks by its call-local index (the historical behavior). A paged
+     *  session sets this to the page's global offset so each page's stochastic walks reproduce
+     *  the corresponding rows of one independent whole-batch search exactly.
+     */
+    std::size_t row_seed_offset = 0;
 };
 
 /** The knobs of @c multiply. */
@@ -536,6 +544,7 @@ class dense_index {
                     .hints = config.hints,
                     .progress = config.progress.raw(),
                     .stats = config.stats,
+                    .query_row_offset = config.row_seed_offset,
                 };
                 usearch_dense_search(&arguments);
             });

@@ -7,6 +7,7 @@ Date: May 10, 2023
 
 from usearch.lib import *  # noqa: F403
 from usearch.lib import Status, __version__
+from usearch.session import QueryPage, QuerySession  # noqa: F401
 
 
 async def _settled(call):

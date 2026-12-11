@@ -262,6 +262,16 @@ struct search_config_t {
      *  there while every pack of its queries scores them. A sharded index takes zero as its
      *  executor's cache per core, a mono-index streams every chunk whole; ignored elsewhere. */
     std::size_t cache_bytes = 0;
+
+    /** Global row offset of this call's first query within the caller's logical batch.
+     *
+     *  The RAM walk seeds each row's stochastic landmarks from the row's *local* index in the
+     *  batch call (`seeded_stream(row + 1)`), so splitting one logical batch into pages re-seeds
+     *  later pages from zero and can draw different landmarks than one whole-batch search. A
+     *  paged query session sets this to the page's global offset; the seed then becomes
+     *  `local_row + 1 + row_seed_offset`, exactly the whole batch's seed for that query. Zero
+     *  (the default) preserves the historical local-row seeding for every existing caller. */
+    std::uint64_t row_seed_offset = 0;
 };
 
 /** Where a ranking writes: up to as many keys and scores per query as the matrices are wide, and

@@ -1,0 +1,100 @@
+[0/2] Re-checking globbed directories...
+ninja: no work to do.
+worker: resumed at 3000, wrote 3 pages
+equivalence expansion_factor=256 (G1/G3/G4 strict checks); G1-full also uses the derived default
+
+[G0] token codec
+  ok   base64 round trip decodes
+  ok   binary token round trip preserves cursor and fingerprint
+  ok   token text is deterministic for the same state
+  ok   tampered token fails checksum
+  token sample: VVFTVAEASABQwwAAAAAAAAABAAAAAAAAAgAAAAoAAAAAAQAAAAAAAAAAAADw3ryaeFY0EgAEAAAAAAAABAAAAAAAAACGhCXM
+
+[G1/G2] big workload N=100000 Q=50000 D=256 K=10 page=1024
+  RAM executor threads_arg=0 (hw=16)
+
+[G1] exact page-vs-full correctness world N=4000 Q=2000 D=128 K=8 page=256 ef=256
+  ok   G1 all pages equal the independent full search (keys/distance/order/attribution) -- 8 pages
+  ok   G1 page count covers Q -- pages=8
+  ok   G1 page working set <= 512 KiB -- footprint=51200 B
+
+[G1-full] STRICT fixed-workload equivalence N=100000 Q=50000 D=256 K=10 page=1024 breadth=derived
+  oracle full search: 9.79 s; paged sweep: 9.72 s (49 pages, calling thread)
+  ok   G1-full every fixed-workload page equals the independent full search (keys/distance/order/attribution) -- 49 pages
+  ok   G1-full page count covers Q exactly -- pages=49 expected=49
+  sweep 1: 1.3417 s (49 pages, threaded)
+  ok   timed sweep completes -- run 1
+  sweep 2: 1.3310 s (49 pages, threaded)
+  ok   timed sweep completes -- run 2
+  sweep 3: 1.4264 s (49 pages, threaded)
+  ok   timed sweep completes -- run 3
+  median of 3: 1.3417 s (gate <= 1.5000 s)
+  ok   G2 median 3-run time <= 1.5 s -- median=1.341745 s
+  ok   G2 timed sweeps cover the expected page count -- pages=49 expected=49
+  one-page packed footprint = 253952 B (248.0 KiB, gate <= 524288 B)
+  ok   G2 bounded one-page working set <= 512 KiB -- page_footprint=253952 B
+  instrumented sweep: 9.7173 s, metered extra peak live heap = 8368 B (8.2 KiB)
+  ok   instrumented sweep completes
+  ok   G2 metered session extra heap <= 512 KiB -- peak_extra=8368 B
+  process ru_maxrss = 271.3 MiB (index+queries+oracle dominate; not the session extra)
+
+[G1b] tie-order micro workload
+  ok   micro index init
+  ok   micro insert
+  ok   micro session open (single query page)
+  ok   micro page
+  ok   tie order matches full search
+
+[G3] lifecycle small workload N=4000 Q=3000 D=64 K=8 page=512
+  ok   G3a first session open
+  ok   G3a prefix page 0
+  ok   G3a prefix page 0 equals oracle
+  ok   G3a prefix page 1
+  ok   G3a prefix page 1 equals oracle
+  ok   G3a cancel stops the next page -- code=15
+  ok   G3a cursor stays at the committed boundary -- offset=1024
+  ok   G3a token saved -- /tmp/qsg-final-20261212/cancel-between.token
+  ok   G3a token file reads back the same deterministic token
+  ok   G3a resume from file token
+  ok   G3a resumed at token cursor
+  ok   G3a suffix page at 1024
+  ok   G3a resumed page at 1024 equals oracle
+  ok   G3a suffix page at 1536
+  ok   G3a resumed page at 1536 equals oracle
+  ok   G3a suffix page at 2048
+  ok   G3a resumed page at 2048 equals oracle
+  ok   G3a suffix page at 2560
+  ok   G3a resumed page at 2560 equals oracle
+  ok   G3a pages cover every query exactly once (no duplicate or missing page) -- pages=6
+  ok   G3b session open
+  ok   G3b in-page progress cancel reported -- code=15 reports=3
+  ok   G3b cancelled page is not committed -- token=VVFTVAEASAC4CwAAAAAAAEAA...
+  ok   G3b resume from the cancel token
+  ok   G3b cancel-token resume completes every page correctly, no duplicate or gap -- pages=3
+  ok   G3c producer open
+  ok   G3c producer reaches restart offset -- offset=1536
+  ok   G3c restart token saved
+  ok   G3c restart worker exits 0 -- exit=0
+  ok   G3c dump header carries the deterministic token cursor
+  ok   G3c restarted pages cover [token,Q) contiguously -- pages=3 cursor=3000
+  ok   G3c worker oracle returns K columns
+  ok   G3c restarted pages equal the worker's independent full search and cover [token,Q) -- pages=3
+  ok   G3c restarted pages also equal the parent process oracle
+
+[G4] compatibility entries
+  ok   G4 describe succeeds
+  ok   G4 describe reports frozen geometry/metric -- dims=256
+  ok   G4 describe counts inserted entries -- size=100000
+  ok   G4 count(integer key) == 1 -- key=12345 count=1
+  ok   G4 save(path) succeeds -- /tmp/qsg-final-20261212/index.usearch
+  ok   G4 checkpoint file is non-empty
+  ok   G4 load_ram(path) succeeds
+  ok   G4 loaded index keeps geometry and entry count -- size=100000
+  ok   G4 save/load preserves nearest-first key order for all queries -- Q=50000 differences=0
+  ok   G4 session pages on the reloaded index equal the pristine full search -- 49 pages
+  ok   G4 duplicate-key insert
+  ok   G4 count reflects shared keys -- key=12345 count=2
+
+==== GATE SUMMARY: 68 checks, 0 failures ====
+GATE overall PASS
+RUNSH_EXIT=0

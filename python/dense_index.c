@@ -1047,7 +1047,7 @@ static PyObject* DenseIndex_refine(PyObject* self, PyObject* const* args, Py_ssi
 static char const doc_DenseIndex_search[] =                                                    //
     "``search(queries, wanted, /, arena=None, *, expansion_factor=0,\n"                        //
     "traversal=Traversal.WALK, dtype=None, predicate=None, progress=None,\n"                   //
-    "progress_steps=0, stats=None) -> Matches``\n"                                             //
+    "progress_steps=0, stats=None, row_seed_offset=0) -> Matches``\n"                                             //
     "\n"                                                                                       //
     "Finds the `wanted` nearest entries for every query row; one query is a one-row matrix.\n" //
     "Never writes to the graph, so any number of searches may overlap with insertions.\n"      //
@@ -1071,6 +1071,9 @@ static char const doc_DenseIndex_search[] =                                     
     "    False stops the batch and raises `CancelledError`, None continues.\n"                 //
     "  progress_steps (int, optional): Reports the call makes at most; 0 derives to ten.\n"    //
     "  stats (DenseTraversalStats, optional): Overwritten with this call's telemetry.\n"       //
+    "  row_seed_offset (int, optional): Global row offset of this batch's first query within\n"//
+    "    a larger logical batch; a paged session sets it so each page draws the same landmark\n"//
+    "    seeds as one whole-batch search. Zero seeds by the call-local row (the default).\n"     //
     "\n"                                                                                       //
     "Returns:\n"                                                                               //
     "  Matches: (Q, columns) runs in the arena, columns at most `wanted`, each count\n"        //
@@ -1089,7 +1092,7 @@ static char const doc_DenseIndex_search[] =                                     
 static PyObject* DenseIndex_search(PyObject* self, PyObject* const* args, Py_ssize_t positional_args_count,
                                    PyObject* args_names_tuple) {
     PyObject *queries_object, *wanted_object, *arena_object, *expansion_object, *traversal_object, *dtype_object,
-        *predicate_object, *progress_object, *progress_steps_object, *stats_object;
+        *predicate_object, *progress_object, *progress_steps_object, *stats_object, *row_seed_offset_object;
     usearch_py_argument_t const arguments[] = {
         {"queries", &queries_object},
         {"wanted", &wanted_object},
@@ -1101,10 +1104,11 @@ static PyObject* DenseIndex_search(PyObject* self, PyObject* const* args, Py_ssi
         {"progress", &progress_object},
         {"progress_steps", &progress_steps_object},
         {"stats", &stats_object},
+        {"row_seed_offset", &row_seed_offset_object},
     };
     usearch_py_receiver_t receiver;
     usearch_dense_index_t handle = NULL;
-    size_t wanted = 0, expansion_factor = 0, progress_steps = 0;
+    size_t wanted = 0, expansion_factor = 0, progress_steps = 0, row_seed_offset = 0;
     int traversal = usearch_traversal_walk_k;
     usearch_scalar_t dtype = usearch_scalar_unknown_k;
     usearch_py_call_t stack;
@@ -1115,6 +1119,7 @@ static PyObject* DenseIndex_search(PyObject* self, PyObject* const* args, Py_ssi
         usearch_py_size_from_object(wanted_object, "wanted", &wanted) != 0 ||
         usearch_py_size_from_object(expansion_object, "expansion_factor", &expansion_factor) != 0 ||
         usearch_py_size_from_object(progress_steps_object, "progress_steps", &progress_steps) != 0 ||
+        usearch_py_size_from_object(row_seed_offset_object, "row_seed_offset", &row_seed_offset) != 0 ||
         (traversal_object &&
          usearch_py_enum_from_object(traversal_object, "traversal", &usearch_py_traversal, &traversal) != 0) ||
         usearch_py_scalar_from_object(dtype_object, "dtype", &dtype) != 0 ||
@@ -1146,6 +1151,7 @@ static PyObject* DenseIndex_search(PyObject* self, PyObject* const* args, Py_ssi
         .predicate = usearch_py_predicate_registered(call->holds[callback_slot_k]),
         .progress = usearch_py_progress_registered(call->holds[progress_slot_k], progress_steps),
         .stats = walk_stats(call),
+        .query_row_offset = row_seed_offset,
     };
     Py_BEGIN_ALLOW_THREADS;
     usearch_dense_search(search);
